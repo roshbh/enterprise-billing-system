@@ -2,6 +2,7 @@ package com.roshan.billing.controller;
 
 import com.roshan.billing.dto.*;
 import com.roshan.billing.service.BillingService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,7 +18,7 @@ public class BillingController {
     }
 
     @PostMapping
-    public InvoiceResponse create(@RequestBody InvoiceRequest request) {
+    public InvoiceResponse create(@Valid @RequestBody InvoiceRequest request) {
         return service.createInvoice(request);
     }
 

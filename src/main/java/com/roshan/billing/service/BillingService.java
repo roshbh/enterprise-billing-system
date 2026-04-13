@@ -15,8 +15,9 @@ public class BillingService {
 
     private final InvoiceRepository repository;
 
-    public BillingService(InvoiceRepository repository) {
+    public BillingService(InvoiceRepository repository, KafkaProducerService kafkaProducerService) {
         this.repository = repository;
+        this.kafkaProducerService = kafkaProducerService;
     }
 
     public InvoiceResponse createInvoice(InvoiceRequest request) {
@@ -24,8 +25,8 @@ public class BillingService {
         invoice.setCustomerName(request.getCustomerName());
         invoice.setAmount(request.getAmount());
         invoice.setStatus("CREATED");
-
         Invoice saved = repository.save(invoice);
+        kafkaProducerService.sendMessage("Invoice created for " + invoice.getCustomerName());
 
         return new InvoiceResponse(
                 saved.getId(),
@@ -46,4 +47,7 @@ public class BillingService {
                 ))
                 .collect(Collectors.toList());
     }
+
+    // Create Producer from kafkaProducerService and calling Producer from Billing Service
+    private final KafkaProducerService kafkaProducerService;
 }
